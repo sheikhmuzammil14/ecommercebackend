@@ -1,6 +1,7 @@
 import express from 'express';
 import cors from 'cors';
 import morgan from 'morgan';
+import connectDB from './Config/db.js';
 
 const app = express();
 
@@ -13,6 +14,17 @@ app.use(morgan('dev'));
 // Default Route
 app.get('/', (req, res) => {
     res.send('API is running...');
+});
+
+// Ensure DB is connected before API routes (important on Vercel cold starts)
+app.use('/api', async (req, res, next) => {
+    const conn = await connectDB();
+    if (!conn) {
+        return res.status(503).json({
+            message: 'Database unavailable. Check DATABASE env variable in Vercel.',
+        });
+    }
+    next();
 });
 
 // Import Routers
